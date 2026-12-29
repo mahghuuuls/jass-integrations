@@ -46,6 +46,7 @@ class IntegrationGateTest {
     @Test
     void hasMethodChecksNameAndExactParameters() {
         assertEquals(true, IntegrationGate.hasMethod("java.lang.String", "valueOf", "java.lang.Object"));
+        assertEquals(true, IntegrationGate.hasMethod("java.lang.String", "valueOf", "boolean"));
         assertEquals(false, IntegrationGate.hasMethod("java.lang.String", "valueOf", "java.lang.Thread"));
         assertEquals(false, IntegrationGate.hasMethod("java.lang.String", "noSuchMethod", "java.lang.Object"));
         assertEquals(false, IntegrationGate.hasMethod("com.example.NotThere", "valueOf", "java.lang.Object"));

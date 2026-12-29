@@ -36,7 +36,9 @@ public final class IntegrationGate {
             new Entry("Statusworks", "statusworks", s -> s.statusworksEnabled,
                     "com.mahghuuuls.jassintegrations.integration.statusworks.StatusworksIntegration"),
             new Entry("Reskillable", "reskillable", s -> s.reskillableEnabled,
-                    "com.mahghuuuls.jassintegrations.integration.reskillable.ReskillableIntegration")
+                    "com.mahghuuuls.jassintegrations.integration.reskillable.ReskillableIntegration"),
+            new Entry("Wings", "wings", s -> s.wingsEnabled,
+                    "com.mahghuuuls.jassintegrations.integration.wings.WingsIntegration")
     ));
 
     private static final List<Integration> started = new ArrayList<>();
@@ -180,14 +182,16 @@ public final class IntegrationGate {
 
     /**
      * Whether a class declares a method with exactly these parameter types, checked without
-     * initializing any class. {@code false} when the class or a parameter type is missing.
+     * initializing any class. {@code false} when the class or a parameter type is missing. Of the
+     * primitive types only {@code boolean} is known.
      */
     public static boolean hasMethod(String className, String methodName, String... parameterClassNames) {
         ClassLoader loader = IntegrationGate.class.getClassLoader();
         try {
             Class<?>[] parameters = new Class<?>[parameterClassNames.length];
             for (int i = 0; i < parameters.length; i++) {
-                parameters[i] = Class.forName(parameterClassNames[i], false, loader);
+                parameters[i] = "boolean".equals(parameterClassNames[i]) ? boolean.class
+                        : Class.forName(parameterClassNames[i], false, loader);
             }
             Class.forName(className, false, loader).getDeclaredMethod(methodName, parameters);
             return true;

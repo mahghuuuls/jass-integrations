@@ -3,6 +3,7 @@ package com.mahghuuuls.jassintegrations;
 import com.mahghuuuls.jassintegrations.config.Settings;
 import com.mahghuuuls.jassintegrations.diagnostic.DebugLog;
 import com.mahghuuuls.jassintegrations.integration.IntegrationGate;
+import com.mahghuuuls.jassintegrations.network.IntegrationsNetwork;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Config;
 import net.minecraftforge.common.config.ConfigManager;
@@ -15,7 +16,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 @Mod(modid = Tags.MOD_ID, name = Tags.MOD_NAME, version = Tags.VERSION,
         dependencies = "required-after:jass@[1.6.0,);required-after:mixinbooter@[10.7,);"
-                + "after:spartanweaponry;after:spartanshields;after:qualitytools;after:quark;after:jafs;after:setworks;after:crafttweaker;after:statusworks;after:reskillable")
+                + "after:spartanweaponry;after:spartanshields;after:qualitytools;after:quark;after:jafs;after:setworks;after:crafttweaker;after:statusworks;after:reskillable;after:wings")
 public class JassIntegrationsMod {
 
     @SidedProxy(clientSide = "com.mahghuuuls.jassintegrations.client.ClientProxy",
@@ -26,6 +27,7 @@ public class JassIntegrationsMod {
     public void preInit(FMLPreInitializationEvent event) {
         reloadSettings();
         MinecraftForge.EVENT_BUS.register(new ConfigListener());
+        IntegrationsNetwork.register();
         IntegrationGate.startAll();
         proxy.startClientParts();
     }

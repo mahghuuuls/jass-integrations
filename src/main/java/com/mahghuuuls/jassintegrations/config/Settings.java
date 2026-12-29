@@ -43,6 +43,9 @@ public final class Settings {
     public final boolean reskillableEnabled;
     /** The skill rule lines as written; the Reskillable integration parses them. */
     public final List<String> reskillableSkillRules;
+    public final boolean wingsEnabled;
+    /** Stamina per second while flying with Wings; 0 leaves Wings flight alone. */
+    public final double wingsFlightCost;
     private final Map<String, WeaponValues> weaponTypes;
     private final Map<String, ShieldValues> shieldTiers;
     private final Map<String, Integer> materialTiers;
@@ -72,10 +75,13 @@ public final class Settings {
         boolean statusworksEnabled = true;
         boolean reskillableEnabled = true;
         String[] reskillableSkillRules = BalanceDefaults.RESKILLABLE_SKILL_RULES;
+        boolean wingsEnabled = true;
+        double wingsFlightCost = BalanceDefaults.WINGS_FLIGHT_COST;
     }
 
     private Settings(Raw raw, Map<String, WeaponValues> weaponTypes, Map<String, ShieldValues> shieldTiers,
-            Map<String, Integer> materialTiers, double shieldBashCost, double crossbowLoadingDrain) {
+            Map<String, Integer> materialTiers, double shieldBashCost, double crossbowLoadingDrain,
+            double wingsFlightCost) {
         this.debugLogging = raw.debugLogging;
         this.spartanWeaponryEnabled = raw.spartanWeaponryEnabled;
         this.spartanShieldsEnabled = raw.spartanShieldsEnabled;
@@ -93,6 +99,8 @@ public final class Settings {
         this.materialTiers = materialTiers;
         this.shieldBashCost = shieldBashCost;
         this.crossbowLoadingDrain = crossbowLoadingDrain;
+        this.wingsEnabled = raw.wingsEnabled;
+        this.wingsFlightCost = wingsFlightCost;
     }
 
     public static Settings current() {
@@ -122,6 +130,8 @@ public final class Settings {
         raw.statusworksEnabled = JassIntegrationsConfig.statusworks.enabled;
         raw.reskillableEnabled = JassIntegrationsConfig.reskillable.enabled;
         raw.reskillableSkillRules = JassIntegrationsConfig.reskillable.skillRules;
+        raw.wingsEnabled = JassIntegrationsConfig.wings.enabled;
+        raw.wingsFlightCost = JassIntegrationsConfig.wings.flightCost;
         List<String> warnings = new ArrayList<>();
         current = fromConfig(raw, warnings);
         return warnings;
@@ -141,8 +151,10 @@ public final class Settings {
                 BalanceDefaults.SHIELD_BASH_COST, warnings);
         double loadingDrain = zeroOrMore("crossbow.loading_drain", raw.crossbowLoadingDrain,
                 BalanceDefaults.CROSSBOW_LOADING_DRAIN, warnings);
+        double flightCost = zeroOrMore("wings.flight_cost", raw.wingsFlightCost,
+                BalanceDefaults.WINGS_FLIGHT_COST, warnings);
         return new Settings(raw, Collections.unmodifiableMap(weaponTypes), Collections.unmodifiableMap(shieldTiers),
-                Collections.unmodifiableMap(materialTiers), bashCost, loadingDrain);
+                Collections.unmodifiableMap(materialTiers), bashCost, loadingDrain, flightCost);
     }
 
     private static double zeroOrMore(String option, double value, double fallback, List<String> warnings) {

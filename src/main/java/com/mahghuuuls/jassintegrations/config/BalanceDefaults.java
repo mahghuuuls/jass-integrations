@@ -46,6 +46,9 @@ public final class BalanceDefaults {
     /** Stamina drained per second while loading a Spartan crossbow. */
     public static final double CROSSBOW_LOADING_DRAIN = 10.0;
 
+    /** Stamina per second while flying with Wings. */
+    public static final double WINGS_FLIGHT_COST = 5.0;
+
     /** Number of shield tiers. */
     public static final int SHIELD_TIER_COUNT = 5;
 

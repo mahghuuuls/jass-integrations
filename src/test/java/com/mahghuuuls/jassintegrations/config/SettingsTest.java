@@ -172,6 +172,21 @@ class SettingsTest {
     }
 
     @Test
+    void wingsFlightCostDefaultZeroAndInvalid() {
+        List<String> warnings = new ArrayList<>();
+        Settings.Raw raw = new Settings.Raw();
+        assertEquals(5.0, Settings.fromConfig(raw, warnings).wingsFlightCost);
+        assertTrue(Settings.fromConfig(raw, warnings).wingsEnabled);
+        raw.wingsFlightCost = 0.0;
+        assertEquals(0.0, Settings.fromConfig(raw, warnings).wingsFlightCost);
+        assertTrue(warnings.isEmpty(), warnings.toString());
+        raw.wingsFlightCost = -2.0;
+        assertEquals(5.0, Settings.fromConfig(raw, warnings).wingsFlightCost);
+        assertEquals(1, warnings.size(), warnings.toString());
+        assertTrue(warnings.get(0).startsWith("wings.flight_cost"), warnings.get(0));
+    }
+
+    @Test
     void zeroIsAccepted() {
         List<String> warnings = new ArrayList<>();
         Settings settings = parse(warnings, "dagger=0,0,0");

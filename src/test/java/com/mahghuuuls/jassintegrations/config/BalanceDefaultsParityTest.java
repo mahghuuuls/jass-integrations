@@ -80,6 +80,11 @@ class BalanceDefaultsParityTest {
     }
 
     @Test
+    void wingsFlightCostMatchesTable() throws IOException {
+        assertEquals(table("action", "draw_per_second").get("wings_flight")[0], BalanceDefaults.WINGS_FLIGHT_COST);
+    }
+
+    @Test
     void shieldMaterialDefaultsMatchTable() throws IOException {
         assertSame(table("shield_material", "tier"), Settings.shippedDefaults("shield_materials"));
     }

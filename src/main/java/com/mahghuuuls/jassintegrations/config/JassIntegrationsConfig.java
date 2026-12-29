@@ -46,6 +46,9 @@ public final class JassIntegrationsConfig {
     @Config.Name("reskillable")
     public static final Reskillable reskillable = new Reskillable();
 
+    @Config.Name("wings")
+    public static final Wings wings = new Wings();
+
     public static final class General {
 
         @Config.Name("debug_logging")
@@ -184,5 +187,21 @@ public final class JassIntegrationsConfig {
                 "weight_reduction_percent. A negative amount is a penalty. A skill may have several rules. Needs a restart."})
         @Config.RequiresMcRestart
         public String[] skillRules = BalanceDefaults.RESKILLABLE_SKILL_RULES.clone();
+    }
+
+    public static final class Wings {
+
+        @Config.Name("enabled")
+        @Config.Comment("If false, this mod does nothing to flying with Wings. The server's setting counts. Needs a restart.")
+        @Config.RequiresMcRestart
+        public boolean enabled = true;
+
+        @Config.Name("flight_cost")
+        @Config.Comment({
+                "Stamina per second while flying with wings from the Wings mod. Weight raises it and Stamina Efficiency lowers",
+                "it, as for sprinting; sprinting is free in flight. At 0 Stamina the flight stops, the fall that follows does no",
+                "fall damage, and a new flight cannot start. 0 makes this mod do nothing to flying. The server's value counts."})
+        @Config.RangeDouble(min = 0.0, max = 1000.0)
+        public double flightCost = BalanceDefaults.WINGS_FLIGHT_COST;
     }
 }

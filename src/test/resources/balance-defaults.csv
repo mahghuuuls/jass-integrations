@@ -37,6 +37,7 @@ shield_tier,tier_4_tower,,8,,90,1.0,1.0,4,
 shield_tier,tier_5_tower,,8,,100,1.0,1.0,5,
 action,shield_bash,8,,,,,,,one-time cost
 action,crossbow_loading,,,10,,,,,drain per second while loading
+action,wings_flight,,,5,,,,,cost per second while flying with Wings
 shield_material,wood,,,,,,,1,tower version exists
 shield_material,stone,,,,,,,2,tower version exists
 shield_material,gold,,,,,,,2,tower version exists
