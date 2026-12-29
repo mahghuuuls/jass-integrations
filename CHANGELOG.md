@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.6.0
+
+### Added
+
+- CraftTweaker: `Stamina.getWeightBeforeModifiers(player)` returns the weight before bonuses and penalties, and `Stamina.getStabilityBonus(player)` returns the points added to the Stability of the blocking item.
+- README: what JASS 1.6.0 does without this mod, a table of the old `jassintegrations.*` attributes with the matching `jass.*` attributes and amounts, and separate needed and tested versions.
+
+### Changed
+
+- Requires JASS 1.6.0 or later, because the two new script methods need it. Packs with JASS 1.2.0 to 1.5.0 can stay on JASS Integrations 1.5.0.
+
+### Fixed
+
+- Statusworks 1.3.0 or later: after many status changes in a row, a player's stamina bonuses from statuses, pools and marks could stay missing until the next held item change. They now come back when Statusworks has finished the changes. Until then the bonus is missing. If Maximum Stamina drops in that time, the stamina above it is lost and has to recharge.
+
+### Compatibility
+
+- Existing configs, qualities, items, foods, sets, statuses, skill rules and scripts work without changes. The `jassintegrations.*` attributes stay supported; use `jass.*` for new qualities.
+- Tested with JASS 1.6.0, Spartan Weaponry 1.6.1, Spartan Shields 1.5.5, Quality Tools 1.0.7, Quark: RotN Edition r1.6-194, JAFS 1.2.1, Setworks 1.1.0, Statusworks 1.7.0, CraftTweaker 4.1.20.719 and Reskillable 1.13.0. The needed versions of the optional mods and MixinBooter are unchanged.
+
 ## 1.5.0
 
 ### Added

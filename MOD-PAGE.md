@@ -1,4 +1,4 @@
-Adds [Just Another Stamina System](https://www.curseforge.com/minecraft/mc-mods/just-another-stamina-system) (JASS) support to other mods, so their weapons, shields, items and tooltips work with JASS's stamina system. For Quality Tools, Just Another Food System, Setworks and Statusworks it adds stamina stats that modpack creators put on their own qualities, foods, set bonuses and statuses. With Reskillable, skill levels give stamina stats; by default each Agility level above the first adds 1 Maximum Stamina. With CraftTweaker, scripts can check, change and spend stamina. Each integration runs only when its mod is installed.
+Adds [Just Another Stamina System](https://www.curseforge.com/minecraft/mc-mods/just-another-stamina-system) (JASS) support to other mods, so their weapons, shields, items and tooltips work with JASS's stamina system. For Just Another Food System, Setworks and Statusworks it adds stamina stats that modpack creators put on their own foods, set bonuses and statuses. For Quality Tools it keeps its old stamina attributes working; new qualities can use the ones JASS has itself. With Reskillable, skill levels give stamina stats; by default each Agility level above the first adds 1 Maximum Stamina. With CraftTweaker, scripts can check, change and spend stamina. Each integration runs only when its mod is installed.<br>
 
 <span style="color:#d6a100">**AI usage disclaimer:** This mod was developed with AI-agent assistance using [this agent workflow](https://github.com/mahghuuuls/minecraft-1.12.2-mod-agent-workflow). The project owner reviewed the work during development.</span>
 
@@ -23,7 +23,24 @@ With Quark's Visual Stat Display on, the JASS values in item tooltips show as on
 
 ### [Quality Tools](https://www.curseforge.com/minecraft/mc-mods/quality-tools)
 
-JASS Integrations adds no qualities of its own. It adds the stamina stats (see Stamina Stats below) as attributes that modpack creators can use in their own qualities. Attribute names use a dot, and stats with both forms have separate flat and percent names:
+JASS Integrations adds no qualities of its own. For new qualities, use the attributes that JASS 1.6.0 has itself. They work with Quality Tools without this mod:
+
+- `jass.flat_maximum` and `jass.maximum_increase`
+- `jass.flat_regeneration` (per second) and `jass.regeneration_increase`
+- `jass.flat_delay` (seconds; a negative amount shortens the wait) and `jass.delay_reduction`
+- `jass.efficiency`
+- `jass.stability`
+- `jass.flat_weight` (a negative amount makes the player lighter) and `jass.weight_reduction`
+
+Increases and reductions are fractions, so 10% is `0.1`. This quality entry gives 10% more Maximum Stamina:
+
+```json
+{ "name": "jass.maximum_increase", "amount": 0.1, "operation": 0 }
+```
+
+The tooltip shows this line as "+0.1 Maximum Stamina Increase". Quality Tools draws every negative amount in red, even when it helps the player, such as a shorter delay or a lower weight.
+
+JASS Integrations keeps its own old attributes working (see Stamina Stats below), so existing qualities and items need no change:
 
 - `jassintegrations.max_stamina_flat` and `jassintegrations.max_stamina_percent`
 - `jassintegrations.regeneration_flat` (per second) and `jassintegrations.regeneration_percent`
@@ -32,13 +49,11 @@ JASS Integrations adds no qualities of its own. It adds the stamina stats (see S
 - `jassintegrations.shield_stability`
 - `jassintegrations.weight_reduction_flat` and `jassintegrations.weight_reduction_percent`
 
-Only operation `0` counts; use the `_percent` attributes for percentages. An entry with another operation is ignored, with a warning in the log. For example:
+The two kinds use different numbers: 10% is `10` in `jassintegrations.max_stamina_percent` and `0.1` in `jass.maximum_increase`. Flat delay and flat weight also change sign: `0.5` in `jassintegrations.delay_reduction_flat` is `-0.5` in `jass.flat_delay`. The README has a [table of old and new names](https://github.com/mahghuuuls/jass-integrations#the-same-bonus-with-a-jass-attribute) with matching amounts, followed by the names for percent penalties.
 
-```json
-{ "name": "jassintegrations.max_stamina_percent", "amount": 10, "operation": 0 }
-```
+Put each bonus in a quality only once: the same bonus written with both names counts twice. Rewriting a quality does not change items that already have it. They keep the old attribute until they are reforged, and need JASS Integrations until then.
 
-The tooltip shows this line as "+10 % Maximum Stamina".
+With both kinds, only operation `0` works as intended. This mod ignores an old attribute with another operation and writes a warning in the log.
 
 ### [Just Another Food System](https://www.curseforge.com/minecraft/mc-mods/just-another-food-system)
 
@@ -82,7 +97,11 @@ Setworks.bonus("mypack:iron_stamina").requires("mypack:iron_armor", 2)
     .effect("jassintegrations:max_stamina", {operation: "percent", amount: "10"});
 ```
 
+The set `mypack:iron_armor` must be defined in the same scripts.
+
 The bonus lasts while the set bonus is active. A bonus without its own description shows this line as "+10% Maximum Stamina". A value Setworks cannot use, such as an amount out of range, turns off that bonus and its set, and the game log says why.
+
+A set bonus can also use a `jass.*` attribute, which works without this mod: `.attribute("jass.maximum_increase", 0.1, "add")`. Its line shows the raw name `jass.maximum_increase` unless the bonus has its own description. Write each bonus in one of the two ways; written in both, it counts twice.
 
 ### [Statusworks](https://www.curseforge.com/minecraft/mc-mods/statusworks)
 
@@ -111,11 +130,13 @@ Statuses.define("mypack:vigor")
 
 A bonus counts while Statusworks keeps the status, pool or mark on the player, and it changes with the stacks, the pool's fill or the mark. Bonuses from several statuses, pools and marks add up. They affect players only.
 
+A status can also use a `jass.*` attribute, which works without this mod: `.contributeAttribute("jass.maximum_increase", "add", "per_stack", 0.1)`. Write each bonus in one of the two ways; written in both, it counts twice.
+
 ### [CraftTweaker](https://www.curseforge.com/minecraft/mc-mods/crafttweaker)
 
 Needs CraftTweaker 4.1.20 or newer. Scripts can check, change and spend a player's stamina with the class `mods.jassintegrations.Stamina`. Every method takes the player first:
 
-- **Checks:** `getStamina`, `getVisibleStamina`, `getDebt`, `getMaxStamina`, `getRegeneration`, `getRegenerationDelay`, `getEfficiency`, `getWeight` and `isSpendingPaused` return what `/stamina inspect` shows. `getStamina` goes below 0 in stamina debt; `getVisibleStamina` does not. `isSpendingPaused` is true while JASS has paused spending.
+- **Checks:** `getStamina`, `getVisibleStamina`, `getDebt`, `getMaxStamina`, `getRegeneration`, `getRegenerationDelay`, `getEfficiency`, `getWeight`, `getWeightBeforeModifiers`, `getStabilityBonus` and `isSpendingPaused` return what `/stamina inspect` shows. `getStamina` goes below 0 in stamina debt; `getVisibleStamina` does not. `getWeightBeforeModifiers` is the weight without bonuses and penalties, and `getStabilityBonus` is what the player adds to the Stability of a shield. `isSpendingPaused` is true while JASS has paused spending.
 - **Changes:** `setStamina(player, value)`, `restoreStamina(player, amount)` and `removeStamina(player, amount)` change stamina directly and return the change made.
 - **Spending:** `spendStamina(player, action, cost)` charges the cost like a JASS action, with Stamina Efficiency, stamina debt and the refusal at zero stamina, and returns true when the action may happen. In Creative mode, or while JASS has paused spending, nothing is paid and the call returns true. Add `true` as a fourth argument to apply the player's weight, as for sprinting. `canStartAction(player, action)` asks without paying.
 
@@ -153,7 +174,7 @@ Stats: `max_stamina`, `stamina_regeneration`, `regeneration_delay_reduction`, `w
 
 ## Stamina Stats
 
-Qualities, foods, set bonuses, Reskillable skill levels, and Statusworks statuses, pools and marks can give these stats. A positive amount helps the player and a negative amount hurts.
+Qualities, foods, set bonuses, Reskillable skill levels, and Statusworks statuses, pools and marks can give these stats. With this mod's own names, a positive amount helps the player and a negative amount hurts. The `jass.*` attributes have their own signs, listed under Quality Tools.
 
 - **Maximum Stamina:** points or percent.
 - **Stamina Regeneration:** points per second or percent.
@@ -172,6 +193,6 @@ In multiplayer the server's values decide the costs. Give players the same confi
 
 ## Installation
 
-Install on the server and on every client. Requires JASS 1.2.0 or newer. Made and tested on Cleanroom, which includes MixinBooter; on standard Forge, also install [MixinBooter](https://www.curseforge.com/minecraft/mc-mods/mixin-booter) 10.7 or newer. The Setworks integration needs Setworks 1.1.0 or newer, the Statusworks integration Statusworks 1.2.0 or newer, the CraftTweaker integration CraftTweaker 4.1.20 or newer, and the Reskillable integration Reskillable 1.13.0 or newer.
+Install on the server and on every client. Requires JASS 1.6.0 or newer. With JASS 1.2.0 to 1.5.0, use JASS Integrations 1.5.0. Made and tested on Cleanroom, which includes MixinBooter; on standard Forge, also install [MixinBooter](https://www.curseforge.com/minecraft/mc-mods/mixin-booter) 10.7 or newer. The Setworks integration needs Setworks 1.1.0 or newer, the Statusworks integration Statusworks 1.2.0 or newer, the CraftTweaker integration CraftTweaker 4.1.20 or newer, and the Reskillable integration Reskillable 1.13.0 or newer.
 
 Source code and full reference (every setting, stat ranges, config line formats, the CraftTweaker class, the Statusworks types, the skill rules, and the tested versions): [github.com/mahghuuuls/jass-integrations](https://github.com/mahghuuuls/jass-integrations#readme)

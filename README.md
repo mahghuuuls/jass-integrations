@@ -8,10 +8,41 @@ An add-on for [Just Another Stamina System](https://github.com/mahghuuuls/jass) 
 
 ## Identity and installation
 
-- Mod ID `jassintegrations`, version 1.5.0, Forge 1.12.2 artifact. Developed and tested on Cleanroom.
+- Mod ID `jassintegrations`, version 1.6.0, Forge 1.12.2 artifact. Developed and tested on Cleanroom.
 - Required on the server and on every client.
-- Requires JASS 1.2.0 or later (tested 1.2.0) and MixinBooter 10.7 or later (Cleanroom includes it).
-- Integrations, each active only when its target mod is present: Spartan Weaponry (tested 1.6.1), Spartan Shields (tested 1.5.5), Quality Tools (tested 1.0.7), Quark: RotN Edition (tested r1.6-192), JAFS (tested 1.0.0), Setworks 1.1.0 or later (tested 1.1.0), CraftTweaker 4.1.20 or later (tested 4.1.20.718), Statusworks 1.2.0 or later (tested 1.2.0), Reskillable 1.13.0 or later (tested 1.13.0); with an older Reskillable the Reskillable integration is off with one warning. The startup log has one line per integration: running, switched off in the config, or target mod not installed. With Setworks 1.0.0 the Setworks integration is off with one warning and the others run.
+- Required: JASS 1.6.0 or later and MixinBooter 10.7 or later (Cleanroom includes it). With JASS 1.2.0 to 1.5.0, use JASS Integrations 1.5.0.
+- Every other mod is optional. An integration runs only when its mod is installed. The startup log has one line per integration: running, switched off in the config, or target mod not installed. With a version older than the needed one in the table, that integration is off with one warning and the others run.
+
+| Optional mod | Needed version | Tested version |
+| --- | --- | --- |
+| Spartan Weaponry | no minimum set | 1.6.1 |
+| Spartan Shields | no minimum set | 1.5.5 |
+| Quality Tools | no minimum set | 1.0.7 |
+| Quark: RotN Edition | no minimum set | r1.6-194 |
+| JAFS | no minimum set | 1.2.1 |
+| Setworks | 1.1.0 or later | 1.1.0 |
+| Statusworks | 1.2.0 or later | 1.7.0 |
+| CraftTweaker | 4.1.20 or later | 4.1.20.719 |
+| Reskillable | 1.13.0 or later | 1.13.0 |
+
+Tested with JASS 1.6.0 on Cleanroom 0.7.21-alpha, in singleplayer and on a dedicated server. A tested version is not a limit, and other versions were not checked for this release.
+
+## What JASS does alone
+
+JASS 1.6.0 gives every player 14 stamina attributes, `jass.<field>`. A mod that adds attribute bonuses can use them without this mod: Quality Tools qualities, Socketed and SocketedBaubles gems, and attribute effects of Setworks and Statusworks.
+
+| Wanted | Needs JASS Integrations |
+| --- | --- |
+| A stamina bonus on a quality, a gem, or any other attribute bonus | no, use `jass.*` |
+| Existing qualities and items with `jassintegrations.*` attributes | yes |
+| Stamina properties on JAFS foods | yes |
+| The stamina effect kinds in Setworks and the stamina contribution types in Statusworks | yes |
+| Reskillable skill rules, the CraftTweaker class, the Quark row | yes |
+| Spartan Weaponry and Spartan Shields values, bash cost, crossbow loading cost | yes |
+
+Use `jass.*` for new qualities. In Setworks and Statusworks both forms are supported: `.attribute("jass.maximum_increase", 0.1, "add")` in a set bonus and `.contributeAttribute("jass.maximum_increase", "add", "fixed", 0.1)` in a status work without this mod. This mod's effect kinds and contribution types write 10 percent as `10`, and a positive amount always helps the player. The ten `jassintegrations.*` attributes stay supported: existing quality files and saved items need no change. Switching an integration off here does not switch off the `jass.*` attributes.
+
+Write each bonus in one way only. JASS and this mod do not read each other's attributes, so the same bonus written both as `jassintegrations.*` and as `jass.*` counts twice. So does a set bonus or a status that has both this mod's form and the `jass.*` attribute. Bonuses from different sources, such as a food and a quality, add up as intended.
 
 ## Configuration
 
@@ -43,7 +74,7 @@ Weapon types are found from Spartan Weaponry's weapon classes, so add-ons that e
 
 ## Quality attributes
 
-These attributes are usable by name in the `attributes` list of any Quality Tools quality, operation `0` only:
+These attributes are usable by name in the `attributes` list of any Quality Tools quality, operation `0` only. They stay supported; for new qualities use the JASS attributes below.
 
 | Attribute | Positive amount |
 | --- | --- |
@@ -57,6 +88,31 @@ These attributes are usable by name in the `attributes` list of any Quality Tool
 | `jassintegrations.shield_stability` | adds Stability to every shield block (JASS's Stability Bonus) |
 | `jassintegrations.weight_reduction_flat` | lowers the player's weight, in weight points |
 | `jassintegrations.weight_reduction_percent` | lowers the player's weight, in percent |
+
+### The same bonus with a JASS attribute
+
+The numbers are not the same, so do not change only the name. JASS writes 10 percent as `0.1`, and its flat delay and flat weight are lowered with a negative amount. All entries use operation `0`.
+
+| Old attribute | Example | JASS attribute | Same bonus |
+| --- | --- | --- | --- |
+| `jassintegrations.max_stamina_flat` | 10 | `jass.flat_maximum` | 10 |
+| `jassintegrations.max_stamina_percent` | 10 | `jass.maximum_increase` | 0.1 |
+| `jassintegrations.regeneration_flat` | 5 | `jass.flat_regeneration` | 5 |
+| `jassintegrations.regeneration_percent` | 20 | `jass.regeneration_increase` | 0.2 |
+| `jassintegrations.delay_reduction_flat` | 0.5 | `jass.flat_delay` | -0.5 |
+| `jassintegrations.delay_reduction_percent` | 50 | `jass.delay_reduction` | 0.5 |
+| `jassintegrations.stamina_efficiency` | 20 | `jass.efficiency` | 20 |
+| `jassintegrations.shield_stability` | 5 | `jass.stability` | 5 |
+| `jassintegrations.weight_reduction_flat` | 2 | `jass.flat_weight` | -2 |
+| `jassintegrations.weight_reduction_percent` | 50 | `jass.weight_reduction` | 0.5 |
+
+A penalty in percent has its own JASS attribute with a positive amount: `jass.maximum_reduction`, `jass.regeneration_reduction`, `jass.delay_increase` and `jass.weight_increase`. For example, `jassintegrations.max_stamina_percent` -10 is `jass.maximum_reduction` 0.1. A negative total on a `jass.*_reduction` attribute does nothing.
+
+Each row is exact for one bonus. Several percent bonuses can combine differently: a raise and a penalty of the old kind are added first (+20 and -10 give +10 percent), while JASS multiplies its increase and reduction (1.2 x 0.9 gives +8 percent). A reduction of the old kind and one of the new kind also multiply.
+
+Rewriting a quality changes only the items that get it afterwards. Quality Tools saves the attributes on the item, so older items keep the old attribute until they are reforged and need this mod until then.
+
+### Rules of the old attributes
 
 A negative amount has the opposite effect. Percent amounts below -100 count as -100. JASS adds the Stability Bonus to the blocking item's Stability, and the Stability of a block never goes below 0. Weight changes only the cost of sprinting, jumping and dodging; a weight reduction of 100 percent or more leaves no weight. Several qualities add up. An entry with another operation is ignored with one warning. The values reach JASS through a contextual provider, `jassintegrations:quality_tools`, which `/stamina inspect` lists.
 
@@ -128,6 +184,8 @@ With CraftTweaker 4.1.20 or later, scripts of the main `crafttweaker` loader and
 | `getVisibleStamina(player)`, `getDebt(player)`, `getMaxStamina(player)` | as `/stamina inspect` shows |
 | `getRegeneration(player)`, `getRegenerationDelay(player)` | per second, seconds |
 | `getEfficiency(player)`, `getWeight(player)` | Stamina Efficiency, Effective Weight |
+| `getWeightBeforeModifiers(player)` | the weight before bonuses and penalties |
+| `getStabilityBonus(player)` | the points added to the Stability of the blocking item; below 0 for a penalty |
 | `isSpendingPaused(player)` | true while JASS gating (Inhibited) pauses spending |
 | `setStamina(player, value)`, `restoreStamina(player, amount)`, `removeStamina(player, amount)` | the change made (positive for a gain) |
 | `spendStamina(player, action, cost)`, `spendStamina(player, action, cost, movement)` | true when allowed, false when JASS refused |
@@ -143,7 +201,7 @@ With CraftTweaker 4.1.20 or later, scripts of the main `crafttweaker` loader and
 
 - Spartan Shields: the bash cost is charged by a Mixin into Spartan Shields' bash packet handler; a client Mixin skips the arm swing when the bash will be refused. If either target method is missing, the bash cost stays off with one warning and the rest of the integration runs.
 - JASS refuses a mouse attack aimed at an entity or at air at 0 stamina, so a bash in that case is refused by JASS before Spartan Shields sees it.
-- Quark row: needs Quark's Visual Stat Display on. It replaces only the JASS value lines; JASS's modifier lines stay as text. With JASS's `item_tooltips=shift`, the row is not drawn and JASS's "Hold Shift" hint stays.
+- Quark row: needs Quark's Visual Stat Display on. It replaces only the JASS value lines; JASS's modifier lines stay as text. With JASS's `item_tooltips=shift`, the row is not drawn and JASS's "Hold Shift" hint stays. With JASS's `weight_system=ETERNALLY_OVERBURDENED`, the row has no weight icon.
 - Action ids for JASS: `jassintegrations:shield_bash`, `jassintegrations:crossbow_load`. Provider ids: `jassintegrations:spartan_weaponry`, `jassintegrations:spartan_shields`, `jassintegrations:quality_tools`, `jassintegrations:jafs`, `jassintegrations:setworks`, `jassintegrations:statusworks`, `jassintegrations:reskillable`. Scripts choose their own action ids for `spendStamina`.
 
 ## License
