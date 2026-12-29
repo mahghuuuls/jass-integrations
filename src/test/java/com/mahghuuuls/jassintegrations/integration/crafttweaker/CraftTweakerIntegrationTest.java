@@ -42,8 +42,8 @@ class CraftTweakerIntegrationTest {
             }
         }
         assertEquals(new TreeSet<>(Arrays.asList("canStartAction", "getDebt", "getEfficiency", "getMaxStamina",
-                "getRegeneration", "getRegenerationDelay", "getStamina", "getVisibleStamina", "getWeight",
-                "isSpendingPaused", "removeStamina", "restoreStamina", "setStamina", "spendStamina")), methods);
+                "getRegeneration", "getRegenerationDelay", "getStabilityBonus", "getStamina", "getVisibleStamina",
+                "getWeight", "getWeightBeforeModifiers", "isSpendingPaused", "removeStamina", "restoreStamina", "setStamina", "spendStamina")), methods);
     }
 
     @Test
@@ -119,6 +119,8 @@ class CraftTweakerIntegrationTest {
         StaminaScriptCalls calls = new StaminaScriptCalls(warnings::add);
         assertEquals(0.0, calls.stamina(null), EPSILON);
         assertEquals(0.0, calls.maxStamina(null), EPSILON);
+        assertEquals(0.0, calls.weightBeforeModifiers(null), EPSILON);
+        assertEquals(0.0, calls.stabilityBonus(null), EPSILON);
         assertFalse(calls.spendingPaused(null));
         assertEquals(0.0, calls.set(null, Double.NaN), EPSILON);
         assertEquals(0.0, calls.remove(null, -5), EPSILON);

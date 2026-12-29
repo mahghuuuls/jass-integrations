@@ -65,6 +65,16 @@ public final class StaminaScripts {
     }
 
     @ZenMethod
+    public static double getWeightBeforeModifiers(IPlayer player) {
+        return CALLS.weightBeforeModifiers(unwrap(player));
+    }
+
+    @ZenMethod
+    public static double getStabilityBonus(IPlayer player) {
+        return CALLS.stabilityBonus(unwrap(player));
+    }
+
+    @ZenMethod
     public static boolean isSpendingPaused(IPlayer player) {
         return CALLS.spendingPaused(unwrap(player));
     }

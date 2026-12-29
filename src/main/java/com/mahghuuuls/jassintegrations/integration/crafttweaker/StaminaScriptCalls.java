@@ -113,6 +113,14 @@ final class StaminaScriptCalls {
         return read(player, s -> s.getEffectiveWeight(player));
     }
 
+    double weightBeforeModifiers(EntityPlayer player) {
+        return read(player, s -> s.getWeightBeforeModifiers(player));
+    }
+
+    double stabilityBonus(EntityPlayer player) {
+        return read(player, s -> s.getStabilityBonus(player));
+    }
+
     boolean spendingPaused(EntityPlayer player) {
         IStaminaService service = serviceFor(player);
         return service != null && service.isSpendingGated(player);
