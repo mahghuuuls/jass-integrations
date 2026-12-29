@@ -1,6 +1,6 @@
 # JASS Integrations
 
-An add-on for [Just Another Stamina System](https://github.com/mahghuuuls/jass) (JASS) for Minecraft 1.12.2. It gives Spartan Weaponry and Spartan Shields items stamina values by weapon type and shield tier, makes the Spartan shield bash and crossbow loading cost stamina, adds stamina attributes for Quality Tools qualities and stamina properties for Just Another Food System (JAFS) foods, Setworks set bonuses and Statusworks statuses, pools and marks, turns Reskillable skill levels into stamina stats by configurable rules, gives CraftTweaker scripts a class to check, change and spend stamina, and shows JASS tooltip values as an icon row in Quark: RotN Edition's style. It uses only the public JASS API.
+An add-on for [Just Another Stamina System](https://github.com/mahghuuuls/jass) (JASS) for Minecraft 1.12.2. It gives Spartan Weaponry and Spartan Shields items stamina values by weapon type and shield tier, makes the Spartan shield bash and crossbow loading cost stamina, adds stamina attributes for Quality Tools qualities and stamina properties for Just Another Food System (JAFS) foods, Setworks set bonuses and Statusworks statuses, pools and marks, turns Reskillable skill levels into stamina stats by configurable rules, makes flying with Wings cost stamina, gives CraftTweaker scripts a class to check, change and spend stamina, and shows JASS tooltip values as an icon row in Quark: RotN Edition's style. It uses only the public JASS API.
 
 - Player-facing description: [MOD-PAGE.md](MOD-PAGE.md)
 - Release history: [CHANGELOG.md](CHANGELOG.md)
@@ -8,7 +8,7 @@ An add-on for [Just Another Stamina System](https://github.com/mahghuuuls/jass) 
 
 ## Identity and installation
 
-- Mod ID `jassintegrations`, version 1.6.0, Forge 1.12.2 artifact. Developed and tested on Cleanroom.
+- Mod ID `jassintegrations`, version 1.7.0, Forge 1.12.2 artifact. Developed and tested on Cleanroom.
 - Required on the server and on every client.
 - Required: JASS 1.6.0 or later and MixinBooter 10.7 or later (Cleanroom includes it). With JASS 1.2.0 to 1.5.0, use JASS Integrations 1.5.0.
 - Every other mod is optional. An integration runs only when its mod is installed. The startup log has one line per integration: running, switched off in the config, or target mod not installed. With a version older than the needed one in the table, that integration is off with one warning and the others run.
@@ -24,6 +24,7 @@ An add-on for [Just Another Stamina System](https://github.com/mahghuuuls/jass) 
 | Statusworks | 1.2.0 or later | 1.7.0 |
 | CraftTweaker | 4.1.20 or later | 4.1.20.719 |
 | Reskillable | 1.13.0 or later | 1.13.0 |
+| Wings | 1.1.6 or later | 1.1.6 |
 
 Tested with JASS 1.6.0 on Cleanroom 0.7.21-alpha, in singleplayer and on a dedicated server. A tested version is not a limit, and other versions were not checked for this release.
 
@@ -39,6 +40,7 @@ JASS 1.6.0 gives every player 14 stamina attributes, `jass.<field>`. A mod that 
 | The stamina effect kinds in Setworks and the stamina contribution types in Statusworks | yes |
 | Reskillable skill rules, the CraftTweaker class, the Quark row | yes |
 | Spartan Weaponry and Spartan Shields values, bash cost, crossbow loading cost | yes |
+| Stamina cost for flying with Wings | yes |
 
 Use `jass.*` for new qualities. In Setworks and Statusworks both forms are supported: `.attribute("jass.maximum_increase", 0.1, "add")` in a set bonus and `.contributeAttribute("jass.maximum_increase", "add", "fixed", 0.1)` in a status work without this mod. This mod's effect kinds and contribution types write 10 percent as `10`, and a positive amount always helps the player. The ten `jassintegrations.*` attributes stay supported: existing quality files and saved items need no change. Switching an integration off here does not switch off the `jass.*` attributes.
 
@@ -50,7 +52,7 @@ All settings live in `config/jassintegrations.cfg`. A JASS config entry for a si
 
 | Category | Keys |
 | --- | --- |
-| `general` | `debug_logging` (logs shield bash charges and refusals, crossbow loading, quality attribute changes, JAFS stamina bonus changes, Setworks, Statusworks and Reskillable stamina bonus changes, the Reskillable skill rules in use, and each CraftTweaker script change, spend or start check) |
+| `general` | `debug_logging` (logs shield bash charges and refusals, crossbow loading, quality attribute changes, JAFS stamina bonus changes, Setworks, Statusworks and Reskillable stamina bonus changes, the Reskillable skill rules in use, each CraftTweaker script change, spend or start check, and each Wings flight that stamina stops or refuses, with the end of its safe fall) |
 | `spartan_weaponry` | `enabled`, `weapon_types` |
 | `spartan_shields` | `enabled`, `shield_tiers`, `shield_materials`, `bash_cost` (default 8) |
 | `crossbow` | `loading_drain` (default 10 per second) |
@@ -61,6 +63,7 @@ All settings live in `config/jassintegrations.cfg`. A JASS config entry for a si
 | `crafttweaker` | `enabled` |
 | `statusworks` | `enabled` |
 | `reskillable` | `enabled`, `skill_rules` |
+| `wings` | `enabled`, `flight_cost` (default 5 per second, 0 to 1000) |
 
 Line formats, one entry per line:
 
@@ -68,7 +71,7 @@ Line formats, one entry per line:
 - `shield_tiers`: `tier_<1-5>_<basic|tower>=stability,melee_block,projectile_block,held_weight`, for example `tier_3_tower=80,1.0,1.0,8`.
 - `shield_materials`: `material=tier`, for example `iron=3`.
 
-A rejected line logs one warning and keeps the default. The `enabled` switches and `quark_row` need a restart.
+A rejected line logs one warning and keeps the default. An edit of the file needs a restart. In the in-game config screen, the `enabled` switches, `quark_row` and `skill_rules` also need one; other settings apply at once.
 
 Weapon types are found from Spartan Weaponry's weapon classes, so add-ons that extend those classes (Spartan Netherite, Spartan and Fire, Spartan Defiled) get the values of their weapon type. A crossbow's aiming drain is the `draw_per_second` of the `crossbow` line; loading uses `loading_drain`. Loading cannot start at 0 stamina, even when `loading_drain` is 0.
 
@@ -114,7 +117,7 @@ Rewriting a quality changes only the items that get it afterwards. Quality Tools
 
 ### Rules of the old attributes
 
-A negative amount has the opposite effect. Percent amounts below -100 count as -100. JASS adds the Stability Bonus to the blocking item's Stability, and the Stability of a block never goes below 0. Weight changes only the cost of sprinting, jumping and dodging; a weight reduction of 100 percent or more leaves no weight. Several qualities add up. An entry with another operation is ignored with one warning. The values reach JASS through a contextual provider, `jassintegrations:quality_tools`, which `/stamina inspect` lists.
+A negative amount has the opposite effect. Percent amounts below -100 count as -100. JASS adds the Stability Bonus to the blocking item's Stability, and the Stability of a block never goes below 0. Weight changes only the cost of sprinting, jumping, dodging and flying with Wings; a weight reduction of 100 percent or more leaves no weight. Several qualities add up. An entry with another operation is ignored with one warning. The values reach JASS through a contextual provider, `jassintegrations:quality_tools`, which `/stamina inspect` lists.
 
 The attributes are registered on every player and saved with the player like any attribute. A world saved with them logs vanilla "Ignoring unknown attribute" warnings when it is loaded with the Quality Tools integration switched off or without this mod. The warnings are harmless.
 
@@ -174,6 +177,19 @@ With Reskillable 1.13.0 or later, a player's Reskillable skill levels give the s
 - The bonus follows every level change Reskillable makes (the level-up button, `/reskillable setskilllevel`, `incrementskill`, `resetskill`, `resetall`) at once, and the player's current levels count after a login, respawn or dimension change. A level set by another mod without Reskillable's level event counts from JASS's next profile rebuild.
 - The values reach JASS through a contextual provider, `jassintegrations:reskillable`. This mod saves nothing; Reskillable owns and saves the levels. Players only.
 
+## Wings flight
+
+With Wings 1.1.6 or later, a flying player pays `wings.flight_cost` stamina per second as a JASS continuous action.
+
+- The rules are those of a movement cost, as for sprinting: weight raises the cost, Stamina Efficiency lowers it, stamina does not regenerate while it is paid, and there is no cost in Creative or while JASS gating (Inhibited) pauses spending. It never goes into debt.
+- The cost is the same for all wings, in the chest slot and in the Baubles body slot. Taking off has no extra cost.
+- While the flight cost is paid, JASS's sprint cost is not charged.
+- At 0 stamina the flight stops, also when another action took the last of it. A flight cannot start at 0 stamina or below.
+- The fall after a flight that stamina stopped does no fall damage at any food level. This ends on the ground, in water, when the wings come off, at death, and with a new flight of more than one second. It is not saved: after leaving and joining again during such a fall, Wings' own rules count.
+- Every other fall, and the food and durability costs of flying, are left to Wings.
+- With `flight_cost=0` or `enabled=false` this mod does nothing to flying, and sprinting in flight costs what JASS sets. The server's values count for every player, whatever the client's file says.
+- With an older Wings the integration is off with one warning naming 1.1.6.
+
 ## CraftTweaker class
 
 With CraftTweaker 4.1.20 or later, scripts of the main `crafttweaker` loader and later loaders (such as Setworks') can use `mods.jassintegrations.Stamina`; `#loader preinit` scripts cannot. Every method is static and takes the player (`IPlayer`) first.
@@ -202,7 +218,7 @@ With CraftTweaker 4.1.20 or later, scripts of the main `crafttweaker` loader and
 - Spartan Shields: the bash cost is charged by a Mixin into Spartan Shields' bash packet handler; a client Mixin skips the arm swing when the bash will be refused. If either target method is missing, the bash cost stays off with one warning and the rest of the integration runs.
 - JASS refuses a mouse attack aimed at an entity or at air at 0 stamina, so a bash in that case is refused by JASS before Spartan Shields sees it.
 - Quark row: needs Quark's Visual Stat Display on. It replaces only the JASS value lines; JASS's modifier lines stay as text. With JASS's `item_tooltips=shift`, the row is not drawn and JASS's "Hold Shift" hint stays. With JASS's `weight_system=ETERNALLY_OVERBURDENED`, the row has no weight icon.
-- Action ids for JASS: `jassintegrations:shield_bash`, `jassintegrations:crossbow_load`. Provider ids: `jassintegrations:spartan_weaponry`, `jassintegrations:spartan_shields`, `jassintegrations:quality_tools`, `jassintegrations:jafs`, `jassintegrations:setworks`, `jassintegrations:statusworks`, `jassintegrations:reskillable`. Scripts choose their own action ids for `spendStamina`.
+- Action ids for JASS: `jassintegrations:shield_bash`, `jassintegrations:crossbow_load`, `jassintegrations:wings_flight`. Provider ids: `jassintegrations:spartan_weaponry`, `jassintegrations:spartan_shields`, `jassintegrations:quality_tools`, `jassintegrations:jafs`, `jassintegrations:setworks`, `jassintegrations:statusworks`, `jassintegrations:reskillable`. Scripts choose their own action ids for `spendStamina`.
 
 ## License
 

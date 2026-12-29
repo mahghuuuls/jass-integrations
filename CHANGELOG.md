@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.7.0
+
+### Added
+
+- [Wings](https://www.curseforge.com/minecraft/mc-mods/wings): flying costs stamina, 5 per second by default. Weight raises the cost and Stamina Efficiency lowers it, as for sprinting. Stamina does not regenerate during flight, and JASS's sprint cost is not charged while flying.
+- Wings: at 0 stamina the flight stops and a new one cannot start. The fall after such a stop does no fall damage. This protection is lost when the player takes the wings off or leaves the server during the fall. Stamina regenerates during the fall, so on a long fall the player can fly again before landing if Wings' hunger rule allows it.
+- Config: `wings.enabled` and `wings.flight_cost` (stamina per second). `debug_logging` also logs flights that stamina stops or refuses, and the end of the safe fall.
+
+### Compatibility
+
+- **Packs that already have Wings: flying costs stamina after this update.** Set `wings.enabled=false` or `wings.flight_cost=0` on the server and restart to keep flying as it was. The `wings` section appears in the config after the first start with 1.7.0.
+- Optional Wings 1.1.6 or later (tested 1.1.6); with an older Wings the integration is off with one warning. Existing configs, items, qualities, foods, sets, statuses, skill rules and scripts work without changes. Requirements unchanged: JASS 1.6.0 or later and MixinBooter 10.7 or later.
+
 ## 1.6.0
 
 ### Added

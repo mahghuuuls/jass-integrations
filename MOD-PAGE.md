@@ -1,4 +1,4 @@
-Adds [Just Another Stamina System](https://www.curseforge.com/minecraft/mc-mods/just-another-stamina-system) (JASS) support to other mods, so their weapons, shields, items and tooltips work with JASS's stamina system. For Just Another Food System, Setworks and Statusworks it adds stamina stats that modpack creators put on their own foods, set bonuses and statuses. For Quality Tools it keeps its old stamina attributes working; new qualities can use the ones JASS has itself. With Reskillable, skill levels give stamina stats; by default each Agility level above the first adds 1 Maximum Stamina. With CraftTweaker, scripts can check, change and spend stamina. Each integration runs only when its mod is installed.<br>
+Adds [Just Another Stamina System](https://www.curseforge.com/minecraft/mc-mods/just-another-stamina-system) (JASS) support to other mods, so their weapons, shields, items and tooltips work with JASS's stamina system. For Just Another Food System, Setworks and Statusworks it adds stamina stats that modpack creators put on their own foods, set bonuses and statuses. For Quality Tools it keeps its old stamina attributes working; new qualities can use the ones JASS has itself. With Reskillable, skill levels give stamina stats; by default each Agility level above the first adds 1 Maximum Stamina. With Wings, flying costs stamina. With CraftTweaker, scripts can check, change and spend stamina. Each integration runs only when its mod is installed.<br>
 
 <span style="color:#d6a100">**AI usage disclaimer:** This mod was developed with AI-agent assistance using [this agent workflow](https://github.com/mahghuuuls/minecraft-1.12.2-mod-agent-workflow). The project owner reviewed the work during development.</span>
 
@@ -16,6 +16,18 @@ Adds [Just Another Stamina System](https://www.curseforge.com/minecraft/mc-mods/
 
 - Each shield gets JASS Stability and held weight from its material tier and its kind. Better materials have more Stability, so blocks cost less. Tower shields have more Stability than basic shields and weigh more.
 - A shield bash costs 8 stamina. Like a JASS swing, it can go into stamina debt, and it cannot be used at zero stamina or below.
+
+### [Wings](https://www.curseforge.com/minecraft/mc-mods/wings)
+
+Needs Wings 1.1.6 or newer. With an older Wings this integration stays off, with a warning in the log.
+
+- Flying costs 5 stamina per second by default. With JASS's default Maximum Stamina of 60 and no weight, a full bar lasts 12 seconds. Weight raises the cost and Stamina Efficiency lowers it, as for sprinting. All wings cost the same, in the chest slot and in the Baubles body slot. Flying is free in Creative mode.
+- When stamina runs out, the flight stops and the player falls. While the wings stay on, this fall does no fall damage, even with an empty hunger bar. After a flight that ends in another way, Wings' own rules count: with too little food, the fall does normal damage.
+- A player at zero stamina or below cannot start to fly. Stamina recharges during the fall, so on a long fall the player can fly again before landing if Wings' own hunger rule allows it.
+- Stamina does not recharge during flight. Taking off has no extra cost, and sprinting costs nothing while flying.
+- Flying still uses hunger and wing durability, as Wings sets them.
+
+To change the cost, set `flight_cost` in the `wings` section of `config/jassintegrations.cfg` and restart. With `flight_cost` at 0, or `enabled` set to `false` in the same section, flying works as with Wings alone, and JASS charges sprinting in flight again. On a server, the server's settings count for every player.
 
 ### [Quark: RotN Edition](https://www.curseforge.com/minecraft/mc-mods/quark-rotn-edition)
 
@@ -181,7 +193,7 @@ Qualities, foods, set bonuses, Reskillable skill levels, and Statusworks statuse
 - **Regeneration Delay Reduction:** shortens the wait before stamina starts to recharge (JASS default 0.75 seconds), in seconds or percent.
 - **Stamina Efficiency:** points, flat only. With JASS's default settings every cost is multiplied by 100 / (100 + efficiency), so 100 halves every cost.
 - **Shield Stability:** points added to the Stability of every shield block, flat only. More Stability makes blocks cost less.
-- **Weight Reduction:** weight points or percent. A lighter player spends less stamina on sprinting, jumping and dodging.
+- **Weight Reduction:** weight points or percent. A lighter player spends less stamina on sprinting, jumping, dodging and flying with Wings.
 
 Only food and set bonus values have allowed ranges, listed in the README linked below.
 
@@ -193,6 +205,6 @@ In multiplayer the server's values decide the costs. Give players the same confi
 
 ## Installation
 
-Install on the server and on every client. Requires JASS 1.6.0 or newer. With JASS 1.2.0 to 1.5.0, use JASS Integrations 1.5.0. Made and tested on Cleanroom, which includes MixinBooter; on standard Forge, also install [MixinBooter](https://www.curseforge.com/minecraft/mc-mods/mixin-booter) 10.7 or newer. The Setworks integration needs Setworks 1.1.0 or newer, the Statusworks integration Statusworks 1.2.0 or newer, the CraftTweaker integration CraftTweaker 4.1.20 or newer, and the Reskillable integration Reskillable 1.13.0 or newer.
+Install on the server and on every client. Requires JASS 1.6.0 or newer. With JASS 1.2.0 to 1.5.0, use JASS Integrations 1.5.0. Made and tested on Cleanroom, which includes MixinBooter; on standard Forge, also install [MixinBooter](https://www.curseforge.com/minecraft/mc-mods/mixin-booter) 10.7 or newer. The Setworks integration needs Setworks 1.1.0 or newer, the Statusworks integration Statusworks 1.2.0 or newer, the CraftTweaker integration CraftTweaker 4.1.20 or newer, the Reskillable integration Reskillable 1.13.0 or newer, and the Wings integration Wings 1.1.6 or newer.
 
 Source code and full reference (every setting, stat ranges, config line formats, the CraftTweaker class, the Statusworks types, the skill rules, and the tested versions): [github.com/mahghuuuls/jass-integrations](https://github.com/mahghuuuls/jass-integrations#readme)
